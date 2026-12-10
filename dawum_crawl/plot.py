@@ -1,5 +1,6 @@
 """Chart of the federal polling average with past elections marked."""
 
+import io
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -10,6 +11,7 @@ from matplotlib.axes import Axes
 from matplotlib.dates import DateFormatter, YearLocator
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter
+from PIL import Image
 
 from dawum_crawl.parse import fieldwork_midpoint
 
@@ -21,8 +23,9 @@ PARTY_COLORS: dict[str, str] = {
     "LINKE": "#be3075",
     "BSW": "#6a3d9a",
     "FDP": "#c9a000",
-    "FW": "#e8730c",
 }
+# FW and PIRATEN are left out: few institutes report them separately, so
+# their average is mostly gaps. They remain in the CSV files.
 BANDWIDTH_DAYS = 10.0
 MIN_WEIGHT = 2.0
 GRID_STEP_DAYS = 2
@@ -123,6 +126,25 @@ def _latest(
     return latest
 
 
+def _quiet_x(
+    average: dict[str, list[Segment]],
+    y: float,
+    start: float,
+    end: float,
+    obstacles: list[float],
+) -> float:
+    """Find an x position where no line is close to ``y`` for 400 days."""
+    days = np.concatenate([s.days for segs in average.values() for s in segs])
+    values = np.concatenate(
+        [s.values for segs in average.values() for s in segs]
+    )
+    near = np.concatenate([days[np.abs(values - y) < 1.5], obstacles])
+    for x in np.arange(start + 30, end - 400, 30.0):
+        if not ((near >= x) & (near <= x + 400)).any():
+            return float(x)
+    return start + 30
+
+
 def _headline(
     latest: dict[str, float], elections: pl.DataFrame
 ) -> tuple[str, str]:
@@ -143,7 +165,7 @@ def _headline(
     mover = max(shifts, key=lambda p: abs(shifts[p]))
     shift = (
         f"Biggest change since the {last['Datum']:%B %Y} election: "
-        f"{mover} {shifts[mover]:+.0f} points."
+        f"{mover} {shifts[mover]:+.0f} points.".replace("-", "−")
     )
     return title, shift
 
@@ -218,7 +240,7 @@ def plot(polls: pl.DataFrame, elections: pl.DataFrame) -> Figure:
     ax.set_xlim(start, end)
     ax.set_ylim(0, 45)
     ax.text(
-        start + 30,
+        _quiet_x(average, 5.0, start, end, list(_days(elections["Datum"]))),
         5.3,
         "5 % threshold",
         fontsize=9.5,
@@ -276,5 +298,8 @@ def plot(polls: pl.DataFrame, elections: pl.DataFrame) -> Figure:
 
 def save_plot(polls: pl.DataFrame, elections: pl.DataFrame, path: Path) -> None:
     """Render the chart to a PNG file."""
-    fig = plot(polls, elections)
-    fig.savefig(path, dpi=150, metadata={"Software": None})
+    buffer = io.BytesIO()
+    plot(polls, elections).savefig(buffer, format="png", dpi=150)
+    # A 256-colour palette keeps the weekly commit of the chart small.
+    image = Image.open(buffer).convert("RGB")
+    image.quantize(256, method=Image.Quantize.MEDIANCUT).save(path)

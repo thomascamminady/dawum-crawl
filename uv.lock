@@ -271,6 +271,7 @@ dependencies = [
     { name = "fire" },
     { name = "matplotlib" },
     { name = "numpy" },
+    { name = "pillow" },
     { name = "polars" },
     { name = "requests" },
 ]
@@ -289,6 +290,7 @@ requires-dist = [
     { name = "fire", specifier = ">=0.7.1" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.5.5" },
+    { name = "pillow", specifier = ">=13.0.0" },
     { name = "polars", specifier = ">=2.2.0,<3" },
     { name = "requests", specifier = ">=2.34.2" },
 ]
