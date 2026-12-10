@@ -13,7 +13,7 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter
 from PIL import Image
 
-from dawum_crawl.parse import fieldwork_midpoint
+from wahlrecht_crawl.parse import fieldwork_midpoint
 
 PARTY_COLORS: dict[str, str] = {
     "CDU/CSU": "#1a1a1a",
@@ -145,31 +145,6 @@ def _quiet_x(
     return start + 30
 
 
-def _headline(
-    latest: dict[str, float], elections: pl.DataFrame
-) -> tuple[str, str]:
-    ranked = sorted(latest, key=lambda p: latest[p], reverse=True)
-    first, second = ranked[0], ranked[1]
-    title = (
-        f"{first} leads the federal polls with {latest[first]:.0f} %, "
-        f"{second} follows at {latest[second]:.0f} %"
-    )
-    last = elections.sort("Datum").row(-1, named=True)
-    shifts = {
-        party: latest[party] - last[party]
-        for party in latest
-        if last.get(party) is not None
-    }
-    if not shifts:
-        return title, ""
-    mover = max(shifts, key=lambda p: abs(shifts[p]))
-    shift = (
-        f"Biggest change since the {last['Datum']:%B %Y} election: "
-        f"{mover} {shifts[mover]:+.0f} points.".replace("-", "−")
-    )
-    return title, shift
-
-
 def _draw_elections(
     ax: Axes, elections: pl.DataFrame, parties: list[str]
 ) -> None:
@@ -271,25 +246,31 @@ def plot(polls: pl.DataFrame, elections: pl.DataFrame) -> Figure:
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color("#999999")
 
-    title, shift = _headline(latest, elections)
+    first_poll, latest_poll = polls["Datum"].min(), polls["Datum"].max()
     institutes = polls["Institut"].n_unique()
-    fig.text(0.055, 0.945, title, fontsize=16, fontweight="bold")
+    fig.text(
+        0.055,
+        0.945,
+        "Federal election polls (Sonntagsfrage), "
+        f"{first_poll:%Y}–{latest_poll:%Y}",
+        fontsize=16,
+        fontweight="bold",
+    )
     fig.text(
         0.055,
         0.895,
-        f"Sonntagsfrage for the Bundestag: {polls.height:,} polls from "
-        f"{institutes} institutes (dots) and their 10-day kernel average "
-        f"(lines). Diamonds show election results. {shift}",
+        f"{polls.height:,} polls from {institutes} institutes (dots) and "
+        "their 10-day kernel average (lines). Dashed lines mark federal "
+        "elections, diamonds their results.",
         fontsize=11,
         color="#333333",
         wrap=True,
     )
-    latest_poll = polls["Datum"].max()
     fig.text(
         0.055,
         0.025,
         f"Data: wahlrecht.de, latest poll {latest_poll:%d.%m.%Y}. "
-        "github.com/thomascamminady/dawum-crawl",
+        "github.com/thomascamminady/wahlrecht-crawl",
         fontsize=9.5,
         color=GRAY,
     )

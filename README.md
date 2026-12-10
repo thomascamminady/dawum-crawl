@@ -1,4 +1,4 @@
-# dawum-crawl
+# wahlrecht-crawl
 
 ![Federal election polls since 2013](data/polling.png)
 
@@ -6,17 +6,16 @@ Every German federal election poll (Sonntagsfrage) listed on
 [wahlrecht.de](https://www.wahlrecht.de/umfragen/) since the 2013 Bundestag
 election, from eight institutes, collected weekly into CSV files.
 
-> The name is historical: the data comes from wahlrecht.de, not from
-> [DAWUM](https://dawum.de). DAWUM publishes its own poll database through an
-> [API](https://dawum.de/API/) under the ODbL.
+> This repository was called `dawum-crawl` until December 2026. The data
+> has always come from wahlrecht.de, not from [DAWUM](https://dawum.de).
 
 ## Data
 
 | File | Content |
 | --- | --- |
-| [`data/polls.csv`](https://raw.githubusercontent.com/thomascamminady/dawum-crawl/main/data/polls.csv) | One row per poll |
-| [`data/polls_long.csv`](https://raw.githubusercontent.com/thomascamminady/dawum-crawl/main/data/polls_long.csv) | One row per poll and party |
-| [`data/elections.csv`](https://raw.githubusercontent.com/thomascamminady/dawum-crawl/main/data/elections.csv) | Federal election results (second votes) |
+| [`data/polls.csv`](https://raw.githubusercontent.com/thomascamminady/wahlrecht-crawl/main/data/polls.csv) | One row per poll |
+| [`data/polls_long.csv`](https://raw.githubusercontent.com/thomascamminady/wahlrecht-crawl/main/data/polls_long.csv) | One row per poll and party |
+| [`data/elections.csv`](https://raw.githubusercontent.com/thomascamminady/wahlrecht-crawl/main/data/elections.csv) | Federal election results (second votes) |
 
 Columns of `polls.csv`:
 
@@ -38,7 +37,7 @@ for averages.
 ```python
 import polars as pl
 
-url = "https://raw.githubusercontent.com/thomascamminady/dawum-crawl/main/data/polls.csv"
+url = "https://raw.githubusercontent.com/thomascamminady/wahlrecht-crawl/main/data/polls.csv"
 polls = pl.read_csv(url, try_parse_dates=True, infer_schema_length=None)
 ```
 
@@ -47,7 +46,7 @@ polls = pl.read_csv(url, try_parse_dates=True, infer_schema_length=None)
 A GitHub Action runs every Sunday and
 
 1. downloads the page of each institute plus the archive pages that reach
-   back to 2013 (listed in [`dawum_crawl/sources.py`](dawum_crawl/sources.py)),
+   back to 2013 (listed in [`wahlrecht_crawl/sources.py`](wahlrecht_crawl/sources.py)),
 2. parses the tables; anything unexpected (an unknown column, a cell that is
    not a percentage) fails the run instead of writing wrong data,
 3. merges the result into the stored CSV files: polls still listed on
@@ -67,14 +66,14 @@ results.
 
 ```sh
 uv sync
-uv run dawum-crawl run      # crawl, merge and plot into data/
-uv run dawum-crawl plot     # only re-render data/polling.png
+uv run wahlrecht-crawl run      # crawl, merge and plot into data/
+uv run wahlrecht-crawl plot     # only re-render data/polling.png
 uv run pytest
 uv run ruff check . && uv run ruff format --check . && uv run ty check
 ```
 
 The API documentation is at
-[thomascamminady.github.io/dawum-crawl](https://thomascamminady.github.io/dawum-crawl).
+[thomascamminady.github.io/wahlrecht-crawl](https://thomascamminady.github.io/wahlrecht-crawl).
 
 ## Credits
 

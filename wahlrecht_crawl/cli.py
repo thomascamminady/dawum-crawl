@@ -1,13 +1,13 @@
-"""Command line interface: ``dawum-crawl update``, ``plot`` or ``run``."""
+"""Command line interface: ``wahlrecht-crawl update``, ``plot`` or ``run``."""
 
 import logging
 from pathlib import Path
 
 import fire
 
-from dawum_crawl import store
-from dawum_crawl.crawl import crawl
-from dawum_crawl.plot import save_plot
+from wahlrecht_crawl import store
+from wahlrecht_crawl.crawl import crawl
+from wahlrecht_crawl.plot import save_plot
 
 PLOT_FILE = "polling.png"
 
@@ -63,7 +63,7 @@ class Cli:
 
 
 def main() -> None:
-    """Entry point of the ``dawum-crawl`` command."""
+    """Entry point of the ``wahlrecht-crawl`` command."""
     logging.basicConfig(
         level=logging.INFO, format="%(levelname)s %(name)s: %(message)s"
     )

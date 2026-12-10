@@ -5,7 +5,7 @@ from pathlib import Path
 
 import polars as pl
 
-from dawum_crawl.parse import (
+from wahlrecht_crawl.parse import (
     ELECTION_SCHEMA,
     PARTIES,
     POLL_SCHEMA,

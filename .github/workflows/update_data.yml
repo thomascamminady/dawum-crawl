@@ -25,7 +25,7 @@ jobs:
         run: uv sync --locked --no-dev
 
       - name: Crawl wahlrecht.de and plot
-        run: uv run --no-sync dawum-crawl run
+        run: uv run --no-sync wahlrecht-crawl run
 
       - name: Commit changed data
         run: |

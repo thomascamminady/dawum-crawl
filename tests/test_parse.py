@@ -3,7 +3,7 @@ from datetime import date
 import polars as pl
 import pytest
 
-from dawum_crawl.parse import (
+from wahlrecht_crawl.parse import (
     PageFormatError,
     parse_page,
     parse_period,

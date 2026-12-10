@@ -2,9 +2,9 @@ from datetime import date
 
 import polars as pl
 
-from dawum_crawl.crawl import combine_elections, crawl
-from dawum_crawl.parse import ELECTION_SCHEMA
-from dawum_crawl.sources import Source
+from wahlrecht_crawl.crawl import combine_elections, crawl
+from wahlrecht_crawl.parse import ELECTION_SCHEMA
+from wahlrecht_crawl.sources import Source
 
 
 def test_crawl_parses_every_source(fixture_html):

@@ -1,1 +1,1 @@
-"""Unit test package for dawum_crawl."""
+"""Unit test package for wahlrecht_crawl."""

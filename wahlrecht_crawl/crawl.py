@@ -10,14 +10,12 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from dawum_crawl.parse import ELECTION_SCHEMA, PARTIES, parse_page
-from dawum_crawl.sources import SOURCES, Source
+from wahlrecht_crawl.parse import ELECTION_SCHEMA, PARTIES, parse_page
+from wahlrecht_crawl.sources import SOURCES, Source
 
 logger = logging.getLogger(__name__)
 
-USER_AGENT = (
-    "dawum-crawl (+https://github.com/thomascamminady/dawum-crawl; weekly)"
-)
+USER_AGENT = "wahlrecht-crawl (+https://github.com/thomascamminady/wahlrecht-crawl; weekly)"
 
 Fetch = Callable[[str], bytes]
 
