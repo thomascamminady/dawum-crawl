@@ -3,8 +3,8 @@ from datetime import date
 import polars as pl
 import pytest
 
-from dawum_crawl.parse import POLL_SCHEMA
-from dawum_crawl.store import ShrinkError, merge_polls, to_long
+from wahlrecht_crawl.parse import POLL_SCHEMA
+from wahlrecht_crawl.store import ShrinkError, merge_polls, to_long
 
 
 def polls(*rows: tuple[str, date, float, str]) -> pl.DataFrame:

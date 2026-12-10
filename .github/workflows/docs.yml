@@ -20,7 +20,7 @@ jobs:
 
       - run: uv sync --locked --no-dev
       # Importing the package has no side effects; nothing is crawled here.
-      - run: uv run --no-sync --with pdoc pdoc dawum_crawl -o docs --docformat numpy
+      - run: uv run --no-sync --with pdoc pdoc wahlrecht_crawl -o docs --docformat numpy
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 

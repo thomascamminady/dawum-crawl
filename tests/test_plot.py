@@ -4,8 +4,8 @@ from datetime import date, timedelta
 import numpy as np
 import polars as pl
 
-from dawum_crawl.parse import ELECTION_SCHEMA, POLL_SCHEMA
-from dawum_crawl.plot import (
+from wahlrecht_crawl.parse import ELECTION_SCHEMA, POLL_SCHEMA
+from wahlrecht_crawl.plot import (
     kernel_average,
     polling_average,
     save_plot,
