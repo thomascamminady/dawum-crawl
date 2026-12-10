@@ -2,9 +2,6 @@ name: Update data
 
 on:
   workflow_dispatch:
-  push: # TEMPORARY: seed the data on the PR branch, removed before merge
-    branches: [fix/audit-and-election-lines]
-    paths: ["dawum_crawl/**", ".github/workflows/update_data.yml"]
   schedule:
     - cron: "17 5 * * 0" # Sundays 05:17 UTC (off the hour to avoid queueing)
 

@@ -39,7 +39,7 @@ for averages.
 import polars as pl
 
 url = "https://raw.githubusercontent.com/thomascamminady/dawum-crawl/main/data/polls.csv"
-polls = pl.read_csv(url, try_parse_dates=True)
+polls = pl.read_csv(url, try_parse_dates=True, infer_schema_length=None)
 ```
 
 ## How it works
