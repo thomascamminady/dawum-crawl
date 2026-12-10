@@ -160,6 +160,8 @@ def test_parse_sonstige_rejects_unknown_content(text):
         ("1018", (1018, None)),
         ("≈1.400", (1400, None)),
         ("?", (None, None)),
+        ("1???", (None, None)),
+        ("O • 1.???", (None, "O")),
     ],
 )
 def test_parse_sample(text, expected):

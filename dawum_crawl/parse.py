@@ -59,9 +59,8 @@ ELECTION_SCHEMA = pl.Schema(
 _MISSING = frozenset({"", "–", "—", "-"})
 _PERCENT = re.compile(r"(\d+(?:,\d+)?)%")
 _LABELLED_SHARE = re.compile(r"([^\d\s]+)?\s*(\d+(?:,\d+)?)\s*%")
-_SAMPLE = re.compile(
-    r"(?:(?P<method>[A-Z]+)\s*•\s*)?(?P<approx>≈)?\s*(?P<n>\d+(?:\.\d{3})*|\?)"
-)
+_METHOD = re.compile(r"(?:([A-Z]+)\s*•\s*)?(.*)")
+_SAMPLE_SIZE = re.compile(r"≈?\s*(\d+(?:\.\d{3})*)")
 _PERIOD = re.compile(
     r"(\d{1,2})\.(\d{1,2})\.?(?:\s*[–-]\s*(\d{1,2})\.(\d{1,2})\.?)?"
 )
@@ -127,18 +126,18 @@ def parse_sample(text: str) -> tuple[int | None, str | None]:
     """Parse the "Befragte" cell into sample size and survey method.
 
     ``"TOM • 1.199"`` becomes ``(1199, "TOM")``, ``"2.506"`` becomes
-    ``(2506, None)``, ``"≈1.400"`` becomes ``(1400, None)`` and ``"?"``
-    becomes ``(None, None)``.
+    ``(2506, None)`` and ``"≈1.400"`` becomes ``(1400, None)``. Unknown
+    sizes such as ``"?"`` or the placeholder ``"1???"`` that wahlrecht.de
+    shows until the institute publishes the number become ``None``.
     """
-    stripped = text.strip()
-    match = _SAMPLE.fullmatch(stripped)
-    if match is None:
-        if stripped:
-            logger.warning("Unrecognised sample size %r", text)
-        return None, None
-    n = match["n"]
-    size = None if n == "?" else int(n.replace(".", ""))
-    return size, match["method"]
+    match = _METHOD.fullmatch(text.strip())
+    method, rest = match.groups() if match else (None, text.strip())
+    size = _SAMPLE_SIZE.fullmatch(rest)
+    if size is not None:
+        return int(size.group(1).replace(".", "")), method
+    if rest and rest != "?":
+        logger.warning("Unknown sample size %r", text)
+    return None, method
 
 
 def _closest_date(day: int, month: int, anchor: date) -> date | None:
