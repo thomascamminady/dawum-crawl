@@ -1,40 +1,40 @@
 name: Update data
 
 on:
-  workflow_dispatch: # Allows you to run the workflow manually from GitHub
+  workflow_dispatch:
   schedule:
-    - cron: '0 0 * * 0' # Run daily at midnight (adjust as needed)
+    - cron: "17 5 * * 0" # Sundays 05:17 UTC (off the hour to avoid queueing)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
 
 jobs:
-  run-script:
+  update:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'  # Specify the version you need
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
-      - name: Install Poetry
+      - name: Install
+        run: uv sync --locked --no-dev
+
+      - name: Crawl wahlrecht.de and plot
+        run: uv run --no-sync dawum-crawl run
+
+      - name: Commit changed data
         run: |
-          curl -sSL https://install.python-poetry.org | python3 -
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-
-      - name: Install Dependencies with Poetry
-        run: poetry install
-
-      - name: Run Python Script
-        run: poetry run python dawum_crawl/run.py  # Adjust script path if needed
-
-      - name: Commit and Push CSV File
-        run: |
-          git config --global user.name "GitHub Actions Bot"
-          git config --global user.email "actions@github.com"
-          git add data/*
-          git commit -m "Automated commit of generated CSV"
-          git push origin HEAD:${{ github.ref }}  # Pushes to the current branch
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          git add data
+          if git diff --cached --quiet; then
+            echo "No new polls."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update poll data"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
